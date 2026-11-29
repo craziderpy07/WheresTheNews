@@ -48,7 +48,6 @@ export default function LoginPage() {
   return (
     <section className="page-shell form-page">
       <form className="form-card" onSubmit={submit}>
-        <span className="eyebrow">Functional Requirements 3-4</span>
         <h1>Login</h1>
         <label>Email or Username<input required value={identifier} onChange={(e) => setIdentifier(e.target.value)} /></label>
         <label>Password<input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} /></label>

@@ -433,7 +433,6 @@ export default function PlayPage() {
   return (
     <section className="page-shell play-page play-round-page">
     
-      // mobile layout
       <div className="mobile-game-hud">
         <p className="mobile-game-hud-kicker">{gameTitle} · {formatDate(game.date)}</p>
         <div className="mobile-game-hud-row">
@@ -517,7 +516,7 @@ export default function PlayPage() {
         <GameMap guess={guess} answer={answer} locked={phase !== 'guessing'} roundKey={event.id} onGuess={placeGuess} />
       </div>
 
-      // mobile layout
+      
       <div className="mobile-game-actionbar">
         {roundResult ? (
           <>

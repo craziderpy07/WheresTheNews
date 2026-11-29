@@ -79,7 +79,6 @@ export default function SignupPage() {
   return (
     <section className="page-shell form-page">
       <form className="form-card" onSubmit={submit}>
-        <span className="eyebrow">Functional Requirement 2</span>
 
         <h1>Create Account</h1>
 

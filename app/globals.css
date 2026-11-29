@@ -1809,10 +1809,11 @@ h1, h2 {
     }
 
     /* --- Shared mobile adjustments for login, signup, play and globe --- */
+    /* --- Shared mobile adjustments for login, signup, play and globe --- */
     .form-page {
-        min-height: calc(100svh - 58px);
+        min-height: calc(100svh - 61px);
         padding: 22px 0;
-        place-items: start center;
+        place-items: center;
     }
 
     .form-card {
@@ -2649,7 +2650,9 @@ h1, h2 {
    :has() is supported by modern browsers, including Chrome.
    --------------------------------------------------------------- */
 html:has(.play-page),
-body:has(.play-page) {
+body:has(.play-page), 
+html:has(.form-page),
+body:has(.form-page) {
     background-color: var(--wtn-sky);
     background-image: repeating-linear-gradient(
         0deg,
@@ -2659,7 +2662,8 @@ body:has(.play-page) {
 }
 
 /* Animated clouds sit BELOW PLAY content, not over the map. */
-body:has(.play-page)::before {
+body:has(.play-page)::before, 
+body:has(.form-page)::before {
     content: "";
     position: fixed;
     inset: 0;
@@ -2674,7 +2678,8 @@ body:has(.play-page)::before {
 }
 
 /* Layer game content over the clouds, including while navigating. */
-body:has(.play-page) > main {
+body:has(.play-page) > main, 
+body:has(.form-page) > main {
     position: relative;
     z-index: 1;
 }
@@ -2751,6 +2756,7 @@ body:has(.play-page) > main {
 @media (prefers-reduced-motion: reduce) {
     .home-page .pixel-landing::after,
     body:has(.play-page)::before,
+    body:has(.form-page)::before,
     .play-page.play-round-page {
         animation: none;
     }
@@ -2803,7 +2809,8 @@ body:has(.play-page) > main {
 
 /* PLAY desktop + PLAY mobile menus/results: viewport-bottom ground.
    Existing body::before clouds remain in place; main is above ground. */
-body:has(.play-page)::after {
+body:has(.play-page)::after, 
+body:has(.form-page)::after {
     content: "";
     position: fixed;
     left: 0;
@@ -2872,7 +2879,32 @@ body:has(.play-page) > main {
 @media (prefers-reduced-motion: reduce) {
     .home-page .pixel-scanlines::after,
     body:has(.play-page)::after,
+    body:has(.form-page)::after,
     .play-page.play-round-page {
         animation: none;
+    }
+}
+
+/* ===============================================================
+   LOGIN + SIGNUP - ANIMATED PIXEL BACKGROUND
+   =============================================================== */
+
+.form-page {
+    position: relative;
+    z-index: 1;
+    min-height: calc(100svh - 70px);
+}
+
+/* Keep authentication forms above the animated background. */
+.form-page .form-card {
+    position: relative;
+    z-index: 2;
+}
+
+/* Preserve the existing mobile form layout. */
+@media (max-width: 640px) {
+    .form-page {
+        min-height: calc(100svh - 61px);
+        padding: 22px 0;
     }
 }

@@ -1,12 +1,15 @@
 import json
 from pathlib import Path
 
+import os
+os.environ["OLLAMA_HOST"] = "http://127.0.0.1:11434"
+
 from dotenv import load_dotenv
-from ollama import generate
+from ollama import generate, Client as cl
 from postgrest import APIError
 from supabase import Client, create_client
-import os
 
+client = cl(host='http://127.0.0.1:11434')
 
 load_dotenv()
 
@@ -16,7 +19,7 @@ supabase: Client = create_client(
 )
 
 QUEUE_FILE = Path(__file__).with_name("summary_review_queue.jsonl")
-START_AT_ARTICLE = 283
+START_AT_ARTICLE = 3675
 
 
 def fetch_all(table_name):

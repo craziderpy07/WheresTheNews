@@ -2652,7 +2652,9 @@ h1, h2 {
 html:has(.play-page),
 body:has(.play-page), 
 html:has(.form-page),
-body:has(.form-page) {
+body:has(.form-page),
+html:has(.history-page),
+body:has(.history-page) {
     background-color: var(--wtn-sky);
     background-image: repeating-linear-gradient(
         0deg,
@@ -2663,7 +2665,8 @@ body:has(.form-page) {
 
 /* Animated clouds sit BELOW PLAY content, not over the map. */
 body:has(.play-page)::before, 
-body:has(.form-page)::before {
+body:has(.form-page)::before,
+body:has(.history-page)::before {
     content: "";
     position: fixed;
     inset: 0;
@@ -2679,7 +2682,8 @@ body:has(.form-page)::before {
 
 /* Layer game content over the clouds, including while navigating. */
 body:has(.play-page) > main, 
-body:has(.form-page) > main {
+body:has(.form-page) > main,
+body:has(.history-page) > main {
     position: relative;
     z-index: 1;
 }
@@ -2757,6 +2761,7 @@ body:has(.form-page) > main {
     .home-page .pixel-landing::after,
     body:has(.play-page)::before,
     body:has(.form-page)::before,
+    body:has(.history-page)::before,
     .play-page.play-round-page {
         animation: none;
     }
@@ -2810,7 +2815,8 @@ body:has(.form-page) > main {
 /* PLAY desktop + PLAY mobile menus/results: viewport-bottom ground.
    Existing body::before clouds remain in place; main is above ground. */
 body:has(.play-page)::after, 
-body:has(.form-page)::after {
+body:has(.form-page)::after,
+body:has(.history-page)::after {
     content: "";
     position: fixed;
     left: 0;
@@ -2880,6 +2886,7 @@ body:has(.play-page) > main {
     .home-page .pixel-scanlines::after,
     body:has(.play-page)::after,
     body:has(.form-page)::after,
+    body:has(.history-page)::after,
     .play-page.play-round-page {
         animation: none;
     }
@@ -2906,5 +2913,529 @@ body:has(.play-page) > main {
     .form-page {
         min-height: calc(100svh - 61px);
         padding: 22px 0;
+    }
+}
+/* ========================================================================
+   CHALLENGE COMPLETE — COMPACT RESULTS DASHBOARD
+   Only applies to the completed challenge (play-results-page).
+   ======================================================================== */
+.play-page.play-results-page {
+    width: min(1320px, calc(100% - 36px));
+    min-height: calc(100svh - 70px);
+    padding: clamp(12px, 2vh, 26px) 0 24px;
+    position: relative;
+    z-index: 1;
+}
+
+.play-results-page .results-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+}
+
+.play-results-page .results-header .eyebrow {
+    font-size: 15px;
+    line-height: 1.15;
+}
+
+.play-results-page .results-header h1 {
+    font-size: clamp(30px, 3vw, 48px);
+    line-height: 1.05;
+    margin: 4px 0;
+}
+
+.play-results-page .results-header p {
+    font-size: 18px;
+    line-height: 1.2;
+    margin: 0;
+}
+
+.play-results-page .results-total {
+    min-width: 210px;
+    padding: 9px 16px;
+    text-align: left;
+}
+
+.play-results-page .results-total > span {
+    color: #8bf1ed;
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+}
+
+.play-results-page .results-total > div {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+}
+
+.play-results-page .results-total strong {
+    font-size: clamp(32px, 3vw, 46px);
+    line-height: 1;
+}
+
+.play-results-page .results-total small {
+    font-size: 16px;
+    color: var(--muted);
+}
+
+.play-results-page .results-dashboard-grid,
+.play-results-page .game-results-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.play-results-page .game-results-list {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Keep the real ordered list; use the sixth grid cell for actions in
+   browsers with subgrid support. Older browsers get a full-width footer. */
+.play-results-page .results-actions {
+    grid-column: 1 / -1;
+    min-width: 0;
+    padding: 10px;
+    border: 3px solid #4b7892;
+    background: #123550;
+    box-shadow: 4px 4px 0 #061d31;
+    display: grid;
+    align-content: center;
+}
+
+@supports (grid-template-columns: subgrid) {
+    @media (min-width: 801px) {
+        .play-results-page .results-dashboard-grid {
+            grid-template-rows: repeat(3, auto);
+        }
+        .play-results-page .game-results-list {
+            grid-row: 1 / 4;
+            grid-template-columns: subgrid;
+            grid-template-rows: subgrid;
+        }
+        .play-results-page .results-actions {
+            grid-column: 2;
+            grid-row: 3;
+        }
+    }
+}
+
+.play-results-page .result-round {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr) 116px;
+    gap: 12px;
+    padding: 12px 14px;
+    align-items: center;
+    box-shadow: 4px 4px 0 #061d31;
+}
+
+.play-results-page .result-round-copy {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.play-results-page .result-round-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+    font-size: 16px;
+    color: var(--muted);
+    line-height: 1.15;
+}
+
+.play-results-page .result-round-meta .eyebrow {
+    font-size: 15px;
+    line-height: 1.15;
+}
+
+.play-results-page .result-round h2 {
+    font-size: clamp(22px, 2vw, 30px);
+    line-height: 1.12;
+    margin: 6px 0;
+    overflow-wrap: anywhere;
+}
+
+.play-results-page .result-round p {
+    font-size: 18px;
+    line-height: 1.15;
+    margin: 0;
+}
+
+.play-results-page .result-round-side {
+    display: grid;
+    align-content: center;
+    gap: 6px;
+    border-left: 1px solid var(--line);
+    padding-left: 10px;
+    min-width: 0;
+}
+
+.play-results-page .result-round .points-preview {
+    border: 0;
+    padding: 0;
+}
+
+.play-results-page .result-round .points-preview strong {
+    font-size: 35px;
+    line-height: 1;
+    margin: 0;
+}
+
+.play-results-page .result-round .points-preview small {
+    font-size: 15px;
+    line-height: 1.1;
+}
+
+.play-results-page .result-article-link,
+.play-results-page .results-actions .button,
+.play-results-page .results-status .button {
+    font-size: 17px;
+    min-height: 36px;
+    padding: 5px 8px;
+    line-height: 1.1;
+    border-width: 2px;
+    box-shadow: 3px 3px 0 #061d31;
+    text-align: center;
+}
+
+.play-results-page .result-article-link {
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.play-results-page .results-actions .button-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin: 0;
+}
+
+.play-results-page .results-actions .button:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+}
+
+.play-results-page .results-status {
+    color: #244960;
+    font-size: 16px;
+    line-height: 1.25;
+    margin-top: 10px;
+}
+
+.play-results-page .results-status:empty {
+    margin-top: 0;
+}
+
+.play-results-page .results-status p,
+.play-results-page .results-status .form-message {
+    margin: 3px 0;
+}
+
+.play-results-page .results-status .muted {
+    color: #244960;
+}
+
+.play-results-page .results-status .form-message {
+    color: #96384c;
+}
+
+/* Native dialog keeps the leaderboard accessible without consuming
+   space in the round summary; Escape and Close both dismiss it. */
+.play-results-page .results-leaderboard-dialog {
+    width: min(760px, calc(100% - 24px));
+    max-height: 85dvh;
+    padding: 16px;
+    overflow: auto;
+    border: 3px solid #4b7892;
+    background: #123550;
+    color: var(--text);
+    box-shadow: 6px 6px 0 #061d31;
+}
+
+.play-results-page .results-leaderboard-dialog::backdrop {
+    background: rgba(6, 29, 49, .72);
+}
+
+.play-results-page .results-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.play-results-page .results-dialog-header h2 {
+    font-size: 30px;
+    line-height: 1.1;
+    margin: 0;
+}
+
+.play-results-page .results-leaderboard-dialog .leaderboard-container {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+@media (max-width: 800px) {
+    .play-results-page .results-dashboard-grid,
+    .play-results-page .game-results-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .play-page.play-results-page {
+        width: calc(100% - 24px);
+        min-height: calc(100svh - 61px);
+        padding: 9px 0 14px;
+    }
+    .play-results-page .results-header {
+        gap: 6px;
+        margin-bottom: 7px;
+    }
+    .play-results-page .results-header .eyebrow {
+        font-size: 12px;
+        letter-spacing: 0;
+    }
+    .play-results-page .results-header h1 {
+        font-size: clamp(22px, 6vw, 28px);
+        margin: 3px 0;
+    }
+    .play-results-page .results-header p {
+        font-size: 14px;
+    }
+    .play-results-page .results-total {
+        min-width: 0;
+        padding: 6px 8px;
+        text-align: center;
+    }
+    .play-results-page .results-total > span {
+        font-size: 11px;
+    }
+    .play-results-page .results-total > div {
+        display: grid;
+        gap: 0;
+    }
+    .play-results-page .results-total strong {
+        font-size: 30px;
+    }
+    .play-results-page .results-total small {
+        font-size: 13px;
+    }
+    .play-results-page .results-dashboard-grid,
+    .play-results-page .game-results-list {
+        gap: 6px;
+    }
+    .play-results-page .result-round {
+        grid-template-columns: minmax(0, 1fr) 96px;
+        gap: 6px;
+        padding: 6px 8px;
+        border-width: 2px;
+        box-shadow: 3px 3px 0 #061d31;
+    }
+    .play-results-page .result-round-meta,
+    .play-results-page .result-round-meta .eyebrow {
+        font-size: 12px;
+        gap: 2px 6px;
+        letter-spacing: 0;
+    }
+    .play-results-page .result-round h2 {
+        font-size: 19px;
+        line-height: 1.1;
+        margin: 3px 0;
+    }
+    .play-results-page .result-round p {
+        font-size: 15px;
+        line-height: 1.15;
+    }
+    .play-results-page .result-round-side {
+        gap: 3px;
+        padding-left: 5px;
+    }
+    .play-results-page .result-round .points-preview strong {
+        font-size: 26px;
+    }
+    .play-results-page .result-round .points-preview small {
+        font-size: 12px;
+    }
+    .play-results-page .result-article-link {
+        min-height: 32px;
+        padding: 3px 4px;
+        font-size: 14px;
+        gap: 2px;
+    }
+    .play-results-page .results-actions {
+        padding: 6px;
+        border-width: 2px;
+        box-shadow: 3px 3px 0 #061d31;
+    }
+    .play-results-page .results-actions .button-row {
+        gap: 5px;
+    }
+    .play-results-page .results-actions .button {
+        font-size: 16px;
+        min-height: 36px;
+        padding: 4px 5px;
+    }
+    .play-results-page .results-status {
+        font-size: 14px;
+        margin-top: 6px;
+    }
+}
+
+/* No clipping or page-wide overflow lock: long headlines, short screens,
+   increased text size and extra status messages can scroll naturally. */
+
+/* On phones, let the date wrap independently of the score and use two
+   action rows rather than three for the five daily-challenge actions. */
+@media (max-width: 640px) {
+    .play-results-page .results-header .section-heading {
+        line-height: 1.1;
+    }
+    .play-results-page .results-header .eyebrow {
+        display: block;
+    }
+    .play-results-page .results-header h1 {
+        font-size: clamp(21px, 5.7vw, 27px);
+    }
+    .play-results-page .result-round h2 {
+        font-size: 18px;
+    }
+    .play-results-page .results-actions .button-row:has(> :nth-child(5)) {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .play-results-page .results-actions .button-row:has(> :nth-child(5)) > .button {
+        grid-column: span 2;
+    }
+    .play-results-page .results-actions .button-row:has(> :nth-child(5)) > .button:nth-last-child(-n+2) {
+        grid-column: span 3;
+    }
+    .play-results-page .results-actions .button {
+        font-size: 15px;
+        min-height: 38px;
+    }
+}
+/* ========================================================================
+   DESKTOP RESULTS — USE AVAILABLE VIEWPORT HEIGHT
+   Mobile/tablet layout and active gameplay remain unchanged.
+   ======================================================================== */
+@media (min-width: 801px) {
+    .play-page.play-results-page {
+        --results-gap: clamp(10px, 1.5vh, 20px);
+        width: min(1440px, calc(100% - 64px));
+        /* Leave a strip of the animated horizon visible at the bottom. */
+        min-height: calc(100svh - 70px - clamp(32px, 7vh, 96px));
+        display: flex;
+        flex-direction: column;
+        padding: clamp(16px, 2.5vh, 36px) 0 clamp(12px, 2vh, 24px);
+    }
+
+    .play-results-page .results-header {
+        gap: 20px;
+        margin-bottom: var(--results-gap);
+    }
+
+    .play-results-page .results-header .eyebrow {
+        font-size: clamp(15px, 2vh, 22px);
+    }
+
+    .play-results-page .results-header h1 {
+        font-size: clamp(32px, min(3.6vw, 4.8vh), 56px);
+        margin: 6px 0;
+    }
+
+    .play-results-page .results-header p {
+        font-size: clamp(18px, 2.4vh, 26px);
+    }
+
+    .play-results-page .results-total {
+        min-width: clamp(210px, 20vw, 320px);
+        padding: clamp(10px, 1.6vh, 22px) clamp(16px, 2vw, 28px);
+    }
+
+    .play-results-page .results-total > span {
+        font-size: clamp(15px, 1.8vh, 21px);
+    }
+
+    .play-results-page .results-total strong {
+        font-size: clamp(38px, 5.6vh, 68px);
+    }
+
+    .play-results-page .results-total small {
+        font-size: clamp(16px, 2vh, 23px);
+    }
+
+    .play-results-page .results-dashboard-grid,
+    .play-results-page .game-results-list {
+        gap: var(--results-gap);
+    }
+
+    /* Distribute free space among all three rows, including the actions.
+       Content can still grow and scroll if unusually long headlines require it. */
+    @supports (grid-template-rows: subgrid) {
+        .play-results-page .results-dashboard-grid {
+            flex: 1 1 auto;
+            grid-template-rows: repeat(3, auto);
+        }
+    }
+
+    .play-results-page .result-round {
+        grid-template-columns: minmax(0, 1fr) clamp(118px, 11vw, 170px);
+        gap: clamp(12px, 1.6vw, 24px);
+        padding: clamp(12px, 1.8vh, 26px) clamp(14px, 1.7vw, 28px);
+    }
+
+    .play-results-page .result-round-meta,
+    .play-results-page .result-round-meta .eyebrow {
+        font-size: clamp(15px, min(1.65vw, 2.1vh), 23px);
+    }
+
+    .play-results-page .result-round h2 {
+        font-size: clamp(22px, min(2.25vw, 2.9vh), 36px);
+        line-height: 1.12;
+        margin: clamp(6px, 1vh, 12px) 0;
+    }
+
+    .play-results-page .result-round p {
+        font-size: clamp(17px, min(1.7vw, 2.15vh), 24px);
+        line-height: 1.2;
+    }
+
+    .play-results-page .result-round-side {
+        align-self: stretch;
+        gap: clamp(6px, 1vh, 14px);
+        padding-left: clamp(10px, 1.2vw, 18px);
+    }
+
+    .play-results-page .result-round .points-preview strong {
+        font-size: clamp(36px, 5vh, 60px);
+    }
+
+    .play-results-page .result-round .points-preview small {
+        font-size: clamp(15px, 1.9vh, 22px);
+    }
+
+    .play-results-page .result-article-link,
+    .play-results-page .results-actions .button {
+        min-height: clamp(34px, 4.4vh, 52px);
+        font-size: clamp(16px, min(1.65vw, 2.1vh), 23px);
+        padding: 6px 8px;
+    }
+
+    .play-results-page .results-actions {
+        padding: clamp(10px, 1.6vh, 22px);
+    }
+
+    .play-results-page .results-actions .button-row {
+        gap: clamp(7px, 1.1vh, 14px);
+    }
+
+    .play-results-page .results-status {
+        font-size: clamp(16px, 2vh, 23px);
+        margin-top: var(--results-gap);
     }
 }

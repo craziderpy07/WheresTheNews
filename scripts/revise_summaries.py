@@ -45,49 +45,62 @@ def index():
         answer["event_id"]: answer["location_name"]
         for answer in event_answers
     }
+
+    num_of_read = 0
     for event in game_events:
+            num_of_read += 1
+            print(f"Article# {num_of_read}")
+            if(num_of_read < 146):
+                continue
             location = answers_dict.get(event['id'])
-            response = generate(model="qwen3:0.6b", prompt = f"""
-                                        You are reviewing a summary for a location guessing game.
-
-                                        Target location: {location}
-                                        Summary: {event['summary']}
-
-                                        Decide whether the summary makes the target location too easy to identify.
-
-                                        Rules:
-                                        - Allow broad hints, such as the country, a general region, or contextual clues.
-                                        - Say yes only if the summary directly names the target location, 
-                                            or gives a more specific location that effectively reveals it.
-                                        - For example, if the target is a state, naming its city or small region is too specific and should result in a yes.
-                                        - Do not flag a clue just because it makes the location somewhat easier to guess.
-                                        - If you are unsure, say no.
-
-                                        Reply with exactly yes or no.
+            response = generate(model="qwen3:8b", prompt=f"""
+                                    You review summaries for a location-guessing game.
+                                    
+                                    Target location: {location}
+                                    Summary to review: <summary>{event['summary']}</summary>
+                                    
+                                    Answer yes if the summary names the target location, uses a recognizable alias for it, or names a smaller place within it that gives away the target. 
+                                    For example, if the target is a state, naming a city in that state counts as yes.
+                                    
+                                    Answer no if the summary gives only broad clues, such as a country, a large region, or general context, without naming the target or a smaller place that gives it away.
+                                    
+                                    If uncertain, answer yes so the summary can be reviewed and potentially revised.
+                                    
+                                    Output exactly one word: yes or no. Do not include punctuation or explanation.
                                     """).response
-            if(response.lower() == "no"): print("No")
-            else: 
+            decision = response.strip().casefold()
+            if decision == "no":
+                print("No location leak detected.")
+            elif decision == "yes":
                 new_summary = generate(model="qwen3:8b", prompt=f"""
-                                                    Target location: {location}
-                                                    Summary: {event['summary']} 
-
-                                                    rephrase the summary to maintain its original meaning and context,
-                                                     but alter the wording and structure to make the location less apparent.
-                                                    Include the resolved location in the summary,
-                                                      but replace it with \"[REDACTED]\"
-                                                    Rules:
-                                                    - Reply only with the rephrased summary, do not include any additional commentary or explanation.
-                                                    - Keep the summary concise and clear.
-                                                      """).response
+                                            Rewrite the summary below for a location-guessing game. Keep its main event, meaning, and supported facts, while removing details that reveal the target location.
+                                            
+                                            Target location: {location}
+                                            Original summary: <summary>{event['summary']}</summary>
+                                            
+                                            Instructions:
+                                            - Replace the target location's name and recognizable aliases with the exact token [REDACTED]. Do not write the target location anywhere else.
+                                            - Also replace any smaller, named place in the summary that would give away the target with [REDACTED]. Keep broad geographic clues when they do not reveal the target.
+                                            - Preserve the original facts and level of detail. Do not add facts, speculate, or change what happened.
+                                            - Keep the result concise and readable.
+                                            - Return only the revised summary, with no label, quotation marks, or explanation.
+                                            """).response.strip()
                 print(f"Location: {location}\n")
                 print(f"Old summary: {event['summary']}\n")
                 print(f"New summary: {new_summary}\n\n")
                 print("Do you accept this new summary? (y/n)")
-                accept = input().lower()
+                accept = input().strip().lower()
                 if accept == "y":
-                    print("Summary accepted.")
+                    response = (
+                        supabase.table("game_events")
+                        .update({"summary": new_summary})
+                        .eq("id", event["id"])
+                        .execute()
+                    )
                 else:
                     print("Summary rejected.")
+            else:
+                print(f"Unexpected review response {response!r}; skipping this event.")
 
 if __name__ == '__main__':
     index()

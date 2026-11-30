@@ -178,7 +178,7 @@
 .history-page .history-calendar-wrap {
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     gap: clamp(14px, 2vw, 24px);
-    align-items: start;
+    align-items: stretch;
 }
 .history-page .history-calendar,
 .history-page .history-selection { padding: clamp(14px, 2vw, 24px); }
@@ -380,5 +380,25 @@
     .history-page {
         padding: 20px 0 40px;
         min-height: calc(100svh - 61px);
+    }
+}
+
+@media (min-width: 801px) {
+    .history-page .history-calendar {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .history-page .history-calendar-grid {
+        flex: 1;
+        grid-auto-rows: 1fr;
+    }
+
+    .history-page .history-day {
+        aspect-ratio: auto;
+    }
+
+    .history-page .history-legend {
+        margin-top: 18px;
     }
 }

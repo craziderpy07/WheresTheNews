@@ -73,6 +73,7 @@ export default function PlayPage() {
   const [roundResult, setRoundResult] = useState(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const leaderboardDialogRef = useRef(null);
   const busyRef = useRef(false);
   const requestRef = useRef(null);
   const dailyCompletionRef = useRef(null);
@@ -369,54 +370,69 @@ export default function PlayPage() {
   // shows the five round breakdown and lets you play another random game
   if (phase === 'complete') {
     return (
-      <section className="page-shell play-page">
-        <div className="section-heading">
-          <span className="eyebrow">{gameTitle} · {formatDate(game.date)}</span>
-          <h1>Challenge Complete</h1>
-          <p>WOW! Here's how you did</p>
+      <section className="page-shell play-page play-results-page">
+        <div className="daily-preview-header results-header">
+          <div className="section-heading">
+            <span className="eyebrow">{gameTitle} · {formatDate(game.date)}</span>
+            <h1>Challenge Complete</h1>
+            <p>WOW! Here's how you did</p>
+          </div>
+          <div className="daily-max-score results-total" aria-label={`Total score ${total} out of 5,000 points`}>
+            <span>Total score</span>
+            <div><strong>{total.toLocaleString()}</strong><small> / 5,000 points</small></div>
+          </div>
         </div>
-        <div className="daily-max-score"><strong>{total.toLocaleString()}</strong><span>out of 5,000 points</span></div>
-        <ol className="game-results-list">
-          {results.map((result, index) => (
-            <li className="headline-preview-card" key={result.eventId}>
-              <div>
-                <span className="eyebrow">Round {index + 1}</span>
-                <h2>{game.events[index].headline}</h2>
-                <p style={{ marginBottom: '12px' }}>{result.answer.locationName} · {formatDistance(result.distanceKm)} away</p>
-                      <p style={{ marginBottom: '6px' }}>{formatDate(game.events[index].eventDate)}</p>
-                {result.answer.articleUrl && (
-                  <a
-                    className="button ghost"
-                    href={result.answer.articleUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ marginTop: '12px' }}
-                  >
-                    Learn More <span aria-hidden="true">↗</span>
-                  </a>
-                )}
-              </div>
-              <div className="points-preview"><strong>{result.points.toLocaleString()}</strong><small> / 1,000 points</small></div>
-            </li>
-          ))}
-        </ol>
-        <div className="leaderboard-container">
-          <h2>Leaderboard</h2>
-          <Leaderboard challengeDate={game?.date} />
+        <div className="results-dashboard-grid">
+          <ol className="game-results-list" role="list">
+            {results.map((result, index) => (
+              <li className="headline-preview-card result-round" key={result.eventId}>
+                <div className="result-round-copy">
+                  <div className="result-round-meta">
+                    <span className="eyebrow">Round {index + 1}</span>
+                    <span>{formatDate(game.events[index].eventDate)}</span>
+                  </div>
+                  <h2>{game.events[index].headline}</h2>
+                  <p>{result.answer.locationName} · {formatDistance(result.distanceKm)} away</p>
+                </div>
+                <div className="result-round-side">
+                  <div className="points-preview"><strong>{result.points.toLocaleString()}</strong><small>/ 1,000 points</small></div>
+                  {result.answer.articleUrl && (
+                    <a className="button ghost result-article-link" href={result.answer.articleUrl} target="_blank" rel="noopener noreferrer">
+                      Learn More <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+          <aside className="results-actions" aria-label="Challenge actions">
+            <div className="button-row">
+              {game.type === 'daily' && <button type="button" className="button primary" onClick={() => startGame('daily', game.date, true)}>Replay This Day</button>}
+              <button type="button" className="button ghost" onClick={() => startGame('random', null, false, game.mode || 'current')}>Play Random Game</button>
+              <Link className="button ghost" href="/history">Game History</Link>
+              <Link className="button ghost" href="/">Back to Home</Link>
+              <button type="button" className="button ghost results-leaderboard-button" onClick={() => leaderboardDialogRef.current?.showModal()}>Leaderboard</button>
+            </div>
+          </aside>
         </div>
-        {saveStatus === 'saving' && <p className="muted" role="status">Saving your score to your account...</p>}
-        {saveStatus === 'saved' && <p className="muted" role="status">Score saved! <Link href="/history">View your game history</Link>.</p>}
-        {saveStatus === 'login' && <p className="muted">Your score is saved in this browser. <Link href={`/login?next=${encodeURIComponent(game.type === 'daily' ? `/play?date=${game.date}` : '/play')}`}>Log in</Link> to add it to your account history.</p>}
-        {saveStatus === 'legacy' && <p className="muted">This game was started before account history was enabled. It remains saved locally, but cannot be verified for your account.</p>}
-        {saveStatus === 'error' && <div className="form-message" role="alert">{saveMessage} <button type="button" className="button ghost" onClick={() => { saveAttemptRef.current = null; setSaveVersion((n) => n + 1); }}>Retry saving</button></div>}
-        {notice && <p className="muted" role="status">{notice}</p>}
-        {error && <p className="form-message" role="alert">{error}</p>}
-        <div className="button-row">
-          {game.type === 'daily' && <button type="button" className="button primary" onClick={() => startGame('daily', game.date, true)}>Replay This Day</button>}
-          <button type="button" className="button ghost" onClick={() => startGame('random', null, false, game.mode || 'current')}>Play Random Game</button>
-          <Link className="button ghost" href="/history">Game History</Link>
-          <Link className="button ghost" href="/">Back to Home</Link>
+        <div className="results-status" aria-live="polite">
+          {saveStatus === 'saving' && <p className="muted" role="status">Saving your score to your account...</p>}
+          {saveStatus === 'saved' && <p className="muted" role="status">Score saved! <Link href="/history">View your game history</Link>.</p>}
+          {saveStatus === 'login' && <p className="muted">Your score is saved in this browser. <Link href={`/login?next=${encodeURIComponent(game.type === 'daily' ? `/play?date=${game.date}` : '/play')}`}>Log in</Link> to add it to your account history.</p>}
+          {saveStatus === 'legacy' && <p className="muted">This game was started before account history was enabled. It remains saved locally, but cannot be verified for your account.</p>}
+          {saveStatus === 'error' && <div className="form-message" role="alert">{saveMessage} <button type="button" className="button ghost" onClick={() => { saveAttemptRef.current = null; setSaveVersion((n) => n + 1); }}>Retry saving</button></div>}
+          {notice && <p className="muted" role="status">{notice}</p>}
+          {error && <p className="form-message" role="alert">{error}</p>}
         </div>
+        <dialog ref={leaderboardDialogRef} className="results-leaderboard-dialog" aria-labelledby="results-leaderboard-title">
+          <div className="results-dialog-header">
+            <h2 id="results-leaderboard-title">Leaderboard</h2>
+            <form method="dialog"><button type="submit" className="button ghost" autoFocus>Close</button></form>
+          </div>
+          <div className="leaderboard-container">
+            <Leaderboard challengeDate={game?.date} />
+          </div>
+        </dialog>
       </section>
     );
   }

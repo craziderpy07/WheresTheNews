@@ -4,6 +4,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from supabase import create_client
+from datetime import datetime
 
 
 load_dotenv()
@@ -59,6 +60,11 @@ def main():
                 ).eq("id", item["event_id"]).execute()
                 item["status"] = "accepted"
                 print("Saved to database.")
+
+                supabase.table("game_events").update(
+                    {"updated_at": datetime.now()}
+                ).eq("id", item["event_id"]).execute()
+
             except Exception as e:
                     print(f"Error saving to database: {e}")
         elif choice == "d":

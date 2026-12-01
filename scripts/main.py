@@ -3,7 +3,7 @@ import json
 from datetime import date
 from config import configure_output
 
-from ai_titles import generate_headline
+from ai_titles import generate_headline, adjust_summaries
 from wikipedia import get_current_events_page, extract_events, get_wikipedia_links
 from locations import (
     resolve_locations, find_city_candidates, choose_city,
@@ -32,16 +32,17 @@ def process_event(event, event_date, source_page_url, dry_run=False):
 
     terms = location_terms(links, resolved)
     safe_summary = redact_locations(raw_summary, terms)
+    ai_summary = adjust_summaries(safe_summary, city["display_name"])
     raw_headline = event["headline"]
     category = event["category"]
-    headline = raw_headline or generate_headline(safe_summary, category)
+    headline = raw_headline or generate_headline(ai_summary, category)
     safe_headline = redact_locations(headline, terms)
     event_id, source_key = make_event_id(
         event_date, city, event["source_urls"], raw_summary,
     )
     values = dict(
         event_id=event_id, source_key=source_key, event_date=event_date,
-        headline=safe_headline, category=category, summary=safe_summary,
+        headline=safe_headline, category=category, summary=ai_summary,
         city=city, raw_headline=raw_headline, raw_summary=raw_summary,
         source_urls=event["source_urls"], source_page_url=source_page_url,
     )

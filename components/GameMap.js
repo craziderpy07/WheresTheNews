@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { loadCesium } from '../lib/cesium';
 
+const MAX_GLOBE_ZOOM_DISTANCE = 16_000_000;
+
 export function loadGameGlobe() {
   window.CESIUM_BASE_URL = process.env.NEXT_PUBLIC_CESIUM_BASE_URL;
   return loadCesium();
@@ -38,12 +40,34 @@ export default function GameMap({ guess, answer, locked, roundKey, onGuess }) {
 
         const imagery = new Cesium.UrlTemplateImageryProvider({ url: `${process.env.NEXT_PUBLIC_CESIUM_BASE_URL}Assets/Textures/NaturalEarthII/{z}/{x}/{reverseY}.jpg`, tilingScheme: new Cesium.GeographicTilingScheme(), maximumLevel: 2, hasAlphaChannel: false });
         viewer.imageryLayers.addImageryProvider(imagery);
-        // gets map tiles from openstreetmap so zooming in loads more detail and place names
-        // https://cesium.com/learn/cesiumjs/ref-doc/OpenStreetMapImageryProvider.html
-        const detailedImagery = new Cesium.OpenStreetMapImageryProvider({ url: 'https://tile.openstreetmap.org/', maximumLevel: 19, credit: new Cesium.Credit('<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">&copy; OpenStreetMap contributors</a>', true) });
+
+        const mapTilerKey = process.env.NEXT_PUBLIC_MAPTILER_API_KEY;
+        const openStreetMapCredit = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">&copy; OpenStreetMap contributors</a>';
+        let detailedImagery;
+        if (mapTilerKey) {
+          // this keeps the larger labels visible at closer zoom so its a little easier to read. by default they were too small
+          viewer.scene.globe.maximumScreenSpaceError = 1.6;
+          viewer.scene.globe.preloadSiblings = true;
+          const mapTilerLogo = '<a href="https://www.maptiler.com/" target="_blank" rel="noopener noreferrer"><img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler" style="height: 18px; vertical-align: middle; background: white; padding: 2px 4px;"></a>';
+          const mapTilerCredit = '<a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener noreferrer">&copy; MapTiler</a>';
+          detailedImagery = new Cesium.UrlTemplateImageryProvider({
+            url: new Cesium.Resource({
+              url: 'https://api.maptiler.com/maps/streets-v4/256/{z}/{x}/{y}.png',
+              queryParameters: { key: mapTilerKey }
+            }),
+            maximumLevel: 19,
+            credit: new Cesium.Credit(`${mapTilerLogo} ${mapTilerCredit} ${openStreetMapCredit}`, true)
+          });
+        } else {
+          detailedImagery = new Cesium.OpenStreetMapImageryProvider({
+            url: 'https://tile.openstreetmap.org/',
+            maximumLevel: 19,
+            credit: new Cesium.Credit(openStreetMapCredit, true)
+          });
+        }
         removeImageryError = detailedImagery.errorEvent.addEventListener(() => {
           if (cancelled) return;
-          setError('Detailed map tiles could not load. Check your internet connection and refresh the page.');
+          setError('Detailed map tiles could not load. Refresh the page to try again.');
         });
         viewer.imageryLayers.addImageryProvider(detailedImagery);
         viewer.useBrowserRecommendedResolution = false;
@@ -57,7 +81,7 @@ export default function GameMap({ guess, answer, locked, roundKey, onGuess }) {
         controls.enableTilt = false;
         controls.enableLook = false;
         controls.minimumZoomDistance = 1000;
-        controls.maximumZoomDistance = 40000000;
+        controls.maximumZoomDistance = MAX_GLOBE_ZOOM_DISTANCE;
 
         viewer.cesiumWidget.screenSpaceEventHandler.removeInputAction(Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
         // listens for a click so we can place the players pin
@@ -143,7 +167,12 @@ useEffect(() => {
     if (guess) addPin(guess, 'Your guess', guessImage, -54);
     if (answer) {
       addPin(answer, 'Correct location', answerImage, -80);
-      viewer.camera.flyTo({ destination: Cesium.Cartesian3.fromDegrees(answer.longitude, answer.latitude, 22000000), orientation: { heading: 0, pitch: -Cesium.Math.PI_OVER_TWO, roll: 0 }, duration: 1 });
+      viewer.camera.flyTo({
+        destination: Cesium.Cartesian3.fromDegrees(answer.longitude, answer.latitude, MAX_GLOBE_ZOOM_DISTANCE),
+        orientation: { heading: 0, pitch: -Cesium.Math.PI_OVER_TWO, roll: 0 },
+        maximumHeight: MAX_GLOBE_ZOOM_DISTANCE,
+        duration: 1
+      });
     }
   }, [ready, roundKey, guess, answer]);
 

@@ -42,3 +42,36 @@ Event:
     except Exception as error:
         print(f"AI headline generation failed: {error}")
         return "News Event"
+
+def adjust_summaries(summary, location):
+    try:
+        client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+        prompt = f"""
+                                    Edit the summary below for a location-guessing game.
+                                    
+                                    Target location: {location}
+                                    Original summary: {summary}
+                                    
+                                    Instructions:
+                                    - You are not to alter anything on the summary except by Replacing a word or phrase with [REDACTED]
+                                    - You will only replace the target location's name and recognizable aliases with the exact token [REDACTED].
+                                    - Also replace any smaller, named place in the summary that would give away the target with [REDACTED]. 
+                                    - Keep broad geographic clues or names of people like politions.
+                                    - Return only the altered summary, with no label, quotation marks, or explanation.
+                                    """
+        time.sleep(5)
+        response = client.models.generate_content(
+            model=os.environ["GEMINI_MODEL"],
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                temperature=0.2,
+                max_output_tokens=150,
+            ),
+        )
+
+        new_summary = response.text.strip()
+        return new_summary.strip('"').strip("'")
+
+    except Exception as error:
+        print(f"AI headline generation failed: {error}")
+        return "News Event"

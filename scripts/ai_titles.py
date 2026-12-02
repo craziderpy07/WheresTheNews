@@ -35,7 +35,7 @@ Event:
                 max_output_tokens=30,
             ),
         )
-
+        print("Ai Headline Generated")
         headline = response.text.strip()
         return headline.strip('"').strip("'")
 
@@ -68,10 +68,11 @@ def adjust_summaries(summary, location):
                 max_output_tokens=150,
             ),
         )
+        print("Ai Summary Adjusted")
 
         new_summary = response.text.strip()
         return new_summary.strip('"').strip("'")
 
     except Exception as error:
-        print(f"AI headline generation failed: {error}")
-        return "News Event"
+        print(f"AI summary redaction failed: {error}")
+        return None

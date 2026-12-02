@@ -216,9 +216,6 @@ def text_without_nested_lists(tag):
 
 
 def get_event_context(li):
-    # -------------------------
-    # CATEGORY
-    # -------------------------
     category = None
 
     previous_p = li.find_previous("p")
@@ -231,9 +228,7 @@ def get_event_context(li):
                 bold.get_text(" ", strip=True)
             )
 
-    # -------------------------
-    # HEADLINE / TOPIC
-    # -------------------------
+
     parent_li = li.find_parent("li")
 
     headline = None

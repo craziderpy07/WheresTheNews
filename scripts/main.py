@@ -32,7 +32,7 @@ def process_event(event, event_date, source_page_url, dry_run=False):
 
     terms = location_terms(links, resolved)
     safe_summary = redact_locations(raw_summary, terms)
-    ai_summary = adjust_summaries(safe_summary, city["display_name"])
+    ai_summary = adjust_summaries(safe_summary, city["display_name"]) or safe_summary
     raw_headline = event["headline"]
     category = event["category"]
     headline = raw_headline or generate_headline(ai_summary, category)
@@ -46,6 +46,7 @@ def process_event(event, event_date, source_page_url, dry_run=False):
         city=city, raw_headline=raw_headline, raw_summary=raw_summary,
         source_urls=event["source_urls"], source_page_url=source_page_url,
     )
+    #For testing
     if dry_run:
         event_row, answer_row = build_event_rows(**values)
         print("PREVIEW (no database writes):")

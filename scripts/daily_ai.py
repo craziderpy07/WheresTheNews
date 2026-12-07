@@ -100,5 +100,6 @@ def detect_leak(text, location):
             temperature=0
         )
     )
-
+    if(LeakStatus(response.text) == LeakStatus.LEAK): 
+        print("Leak Detected")
     return LeakStatus(response.text) == LeakStatus.LEAK

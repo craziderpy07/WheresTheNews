@@ -26,12 +26,13 @@ The install script copies the Cesium globe files into `public/cesium/`. The app 
 
 **Using an existing development database?** If the project already has the game tables, migrations, and event data, skip to [step 3](#3-configure-the-web-app).
 
-**Starting with an empty database?** Get the base schema from the project team first. The two SQL files in `supabase/migrations/` do not create `profiles`, `game_events`, `event_answers`, or `completed_games`. Restore those tables and their associated permissions before applying the migrations.
+**Starting with an empty database?** Get the base schema from the project team first. The three SQL files in `supabase/migrations/` do not create `profiles`. Restore those tables and their associated permissions before applying the migrations.
 
 In the Supabase SQL Editor, run any unapplied files in this order.
 
 | File | What it does |
 | --- | --- |
+| `supabase/migrations/003_game_events.sql` | Creates the table that stores game_events and a table that stores event_answers along with metadata such as location |
 | `supabase/migrations/001_daily_challenges.sql` | Creates the table that stores each day's five event IDs. |
 | `supabase/migrations/002_completed_game_sessions.sql` | Adds a unique session ID to the existing `completed_games` table so a game can only be saved once. |
 
@@ -61,7 +62,18 @@ from eligible;
 
 </details>
 
-### 3. Configure the web app
+### 3. Populate Database
+
+With python run:
+
+'''bash
+python3 backfill_historical.pi --start-date 0 (or earliest event you want) --end-date 2026 (or latest date you want)
+'''
+This will populate you database with events scraped from wikipedia's current events page.
+
+To run a daily pull of todays current events, add .env variables to github actions and add .github/workflows/daily-ingest.yml as a new workflow
+
+### 4. Configure the web app
 
 Create `.env.local` beside `package.json`. Copy the following four lines and replace each placeholder with a value from your Supabase project or the command below.
 
@@ -82,7 +94,7 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 
 Keep the service role key and session secret on the server. Never give them a `NEXT_PUBLIC_` prefix or commit `.env.local` or `scripts/.env` to Git.
 
-### 4. Start the game
+### 5. Start the game
 
 ```bash
 npm run dev

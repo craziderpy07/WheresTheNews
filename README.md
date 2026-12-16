@@ -67,7 +67,7 @@ from eligible;
 With python run:
 
 ```bash
-python3 backfill_historical.pi --start-date 0 (or earliest event you want) --end-date 2026 (or latest date you want)
+python3 backfill_historical.py --start-date 0 (or earliest event you want) --end-date 2026 (or latest date you want)
 ```
 This will populate you database with events scraped from wikipedia's current events page.
 

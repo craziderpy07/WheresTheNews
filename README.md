@@ -66,9 +66,9 @@ from eligible;
 
 With python run:
 
-'''bash
+```bash
 python3 backfill_historical.pi --start-date 0 (or earliest event you want) --end-date 2026 (or latest date you want)
-'''
+```
 This will populate you database with events scraped from wikipedia's current events page.
 
 To run a daily pull of todays current events, add .env variables to github actions and add .github/workflows/daily-ingest.yml as a new workflow
